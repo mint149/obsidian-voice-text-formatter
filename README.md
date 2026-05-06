@@ -30,22 +30,15 @@ Androidの音声入力で挿入される不要な半角スペースを、Markdow
 
 ## インストール
 
-### 手動インストール
+[BRAT](https://github.com/TfTHacker/obsidian42-brat) を使ってインストールできます。
 
-1. [最新リリース](../../releases/latest) から `main.js` と `manifest.json` をダウンロード
-2. vault内の `.obsidian/plugins/voice-text-formatter/` フォルダにコピー
-3. **設定 → コミュニティプラグイン** からプラグインを有効化
-
-### ソースからビルド
-
-```bash
-git clone https://github.com/mint149/obsidian-voice-text-formatter
-cd obsidian-voice-text-formatter
-npm install
-npm run build
-```
-
-ビルド後、`main.js` と `manifest.json` をvaultのプラグインフォルダにコピーしてください。
+1. ObsidianのコミュニティプラグインからBRATをインストールして有効化
+2. BRATの設定を開き、**Add Beta plugin** をクリック
+3. 以下のURLを入力して **Add Plugin** をクリック
+   ```
+   https://github.com/mint149/obsidian-voice-text-formatter
+   ```
+4. **設定 → コミュニティプラグイン** から Voice Text Formatter を有効化
 
 ## ライセンス
 
