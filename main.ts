@@ -1,4 +1,4 @@
-import { Plugin, Notice, TFile } from "obsidian";
+import { Plugin, Notice, Editor } from "obsidian";
 
 function removeSpacesFromLine(line: string): string {
   // 見出し: # 〜 ###### のあとの空白1つを保持し、以降のテキストから半角スペースを削除
@@ -20,6 +20,14 @@ function removeSpacesFromLine(line: string): string {
   }
 
   return line;
+}
+
+function getFrontmatterEndLine(lines: string[]): number {
+  if (lines[0] !== "---") return -1;
+  for (let i = 1; i < lines.length; i++) {
+    if (lines[i] === "---") return i;
+  }
+  return -1;
 }
 
 function removeSpacesFromNormalLine(line: string): string {
@@ -71,9 +79,10 @@ export default class VoiceTextFormatterPlugin extends Plugin {
         }
 
         const content = await this.app.vault.read(activeFile);
-        const newContent = content
-          .split("\n")
-          .map(removeSpacesFromNormalLine)
+        const lines = content.split("\n");
+        const fmEnd = getFrontmatterEndLine(lines);
+        const newContent = lines
+          .map((line, i) => (i <= fmEnd ? line : removeSpacesFromNormalLine(line)))
           .join("\n");
 
         if (content === newContent) {
@@ -82,6 +91,32 @@ export default class VoiceTextFormatterPlugin extends Plugin {
         }
 
         await this.app.vault.modify(activeFile, newContent);
+        new Notice("半角スペースを削除しました");
+      },
+    });
+
+    this.addCommand({
+      id: "remove-spaces-selection",
+      name: "Remove spaces (current line or selection)",
+      editorCallback: (editor: Editor) => {
+        const selection = editor.getSelection();
+        if (selection) {
+          const newText = selection.replace(/ /g, "");
+          if (selection === newText) {
+            new Notice("変更はありませんでした");
+            return;
+          }
+          editor.replaceSelection(newText);
+        } else {
+          const cursor = editor.getCursor();
+          const line = editor.getLine(cursor.line);
+          const newLine = line.replace(/ /g, "");
+          if (line === newLine) {
+            new Notice("変更はありませんでした");
+            return;
+          }
+          editor.setLine(cursor.line, newLine);
+        }
         new Notice("半角スペースを削除しました");
       },
     });

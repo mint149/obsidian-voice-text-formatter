@@ -38,6 +38,13 @@ function removeSpacesFromLine(line) {
   }
   return line;
 }
+function getFrontmatterEndLine(lines) {
+  if (lines[0] !== "---") return -1;
+  for (let i = 1; i < lines.length; i++) {
+    if (lines[i] === "---") return i;
+  }
+  return -1;
+}
 function removeSpacesFromNormalLine(line) {
   if (/^#{1,6} /.test(line)) return line;
   if (/^\s*[-*+] \[.?\] /.test(line)) return line;
@@ -75,12 +82,39 @@ var VoiceTextFormatterPlugin = class extends import_obsidian.Plugin {
           return;
         }
         const content = await this.app.vault.read(activeFile);
-        const newContent = content.split("\n").map(removeSpacesFromNormalLine).join("\n");
+        const lines = content.split("\n");
+        const fmEnd = getFrontmatterEndLine(lines);
+        const newContent = lines.map((line, i) => i <= fmEnd ? line : removeSpacesFromNormalLine(line)).join("\n");
         if (content === newContent) {
           new import_obsidian.Notice("\u5909\u66F4\u306F\u3042\u308A\u307E\u305B\u3093\u3067\u3057\u305F");
           return;
         }
         await this.app.vault.modify(activeFile, newContent);
+        new import_obsidian.Notice("\u534A\u89D2\u30B9\u30DA\u30FC\u30B9\u3092\u524A\u9664\u3057\u307E\u3057\u305F");
+      }
+    });
+    this.addCommand({
+      id: "remove-spaces-selection",
+      name: "Remove spaces (current line or selection)",
+      editorCallback: (editor) => {
+        const selection = editor.getSelection();
+        if (selection) {
+          const newText = selection.replace(/ /g, "");
+          if (selection === newText) {
+            new import_obsidian.Notice("\u5909\u66F4\u306F\u3042\u308A\u307E\u305B\u3093\u3067\u3057\u305F");
+            return;
+          }
+          editor.replaceSelection(newText);
+        } else {
+          const cursor = editor.getCursor();
+          const line = editor.getLine(cursor.line);
+          const newLine = line.replace(/ /g, "");
+          if (line === newLine) {
+            new import_obsidian.Notice("\u5909\u66F4\u306F\u3042\u308A\u307E\u305B\u3093\u3067\u3057\u305F");
+            return;
+          }
+          editor.setLine(cursor.line, newLine);
+        }
         new import_obsidian.Notice("\u534A\u89D2\u30B9\u30DA\u30FC\u30B9\u3092\u524A\u9664\u3057\u307E\u3057\u305F");
       }
     });
