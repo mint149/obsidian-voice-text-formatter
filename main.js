@@ -99,7 +99,7 @@ var VoiceTextFormatterPlugin = class extends import_obsidian.Plugin {
       editorCallback: (editor) => {
         const selection = editor.getSelection();
         if (selection) {
-          const newText = selection.replace(/ /g, "");
+          const newText = selection.split("\n").map(removeSpacesFromLine).join("\n");
           if (selection === newText) {
             new import_obsidian.Notice("\u5909\u66F4\u306F\u3042\u308A\u307E\u305B\u3093\u3067\u3057\u305F");
             return;
@@ -108,7 +108,7 @@ var VoiceTextFormatterPlugin = class extends import_obsidian.Plugin {
         } else {
           const cursor = editor.getCursor();
           const line = editor.getLine(cursor.line);
-          const newLine = line.replace(/ /g, "");
+          const newLine = removeSpacesFromLine(line);
           if (line === newLine) {
             new import_obsidian.Notice("\u5909\u66F4\u306F\u3042\u308A\u307E\u305B\u3093\u3067\u3057\u305F");
             return;

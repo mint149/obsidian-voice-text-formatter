@@ -101,7 +101,7 @@ export default class VoiceTextFormatterPlugin extends Plugin {
       editorCallback: (editor: Editor) => {
         const selection = editor.getSelection();
         if (selection) {
-          const newText = selection.replace(/ /g, "");
+          const newText = selection.split("\n").map(removeSpacesFromLine).join("\n");
           if (selection === newText) {
             new Notice("変更はありませんでした");
             return;
@@ -110,7 +110,7 @@ export default class VoiceTextFormatterPlugin extends Plugin {
         } else {
           const cursor = editor.getCursor();
           const line = editor.getLine(cursor.line);
-          const newLine = line.replace(/ /g, "");
+          const newLine = removeSpacesFromLine(line);
           if (line === newLine) {
             new Notice("変更はありませんでした");
             return;
